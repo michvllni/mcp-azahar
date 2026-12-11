@@ -4,7 +4,7 @@ Unofficial MCP server and CLI for the Azahar 3DS emulator: automate testing of 3
 > **Unofficial.** This project is not affiliated with or endorsed by the
 > [Azahar](https://github.com/azahar-emu/azahar) project.
 
-**Status:** [v0.1.0](https://github.com/michvllni/mcp-azahar/releases/tag/v0.1.0)
+**Status:** [v0.1.1](https://github.com/michvllni/mcp-azahar/releases/tag/v0.1.1)
 is released ([docs/PLAN.md](docs/PLAN.md) phases 0–8 done): CLI, MCP server,
 scripted tests, integration tests against Azahar in CI; binaries, container
 image, npm packages and the MCP Registry entry. Current status and open questions: [NOTES.md](NOTES.md). The Azahar RPC protocol as used by this tool is
