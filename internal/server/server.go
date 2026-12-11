@@ -269,6 +269,7 @@ type launchIn struct {
 	App     string `json:"app" jsonschema:"path of the homebrew to boot (.3dsx .cci .3ds .cxi .app .elf)"`
 	ELF     string `json:"elf,omitempty" jsonschema:"matching ELF with symbols, for azahar_read_symbol, azahar_wait_for and azahar_symbols"`
 	Display string `json:"display,omitempty" jsonschema:"existing X display (e.g. :0) instead of a private Xvfb"`
+	SDMC    string `json:"sdmc,omitempty" jsonschema:"existing directory to use as the emulated SD card, kept after the session (default: a fresh one in the session directory)"`
 }
 
 type attachIn struct {
@@ -296,7 +297,12 @@ func (s *Server) sessionTools() {
 		if err := s.paths(&in.App, &in.ELF); err != nil {
 			return nil, err
 		}
-		return s.ops.Launch(ctx, s.name(in.common), emu.LaunchOptions{App: in.App, ELF: in.ELF, Display: in.Display})
+		// The emulated app writes there: checked like an output path (D11).
+		sdmc, err := s.path(in.SDMC, true)
+		if err != nil {
+			return nil, err
+		}
+		return s.ops.Launch(ctx, s.name(in.common), emu.LaunchOptions{App: in.App, ELF: in.ELF, Display: in.Display, SDMC: sdmc})
 	})
 	add(s, Spec{"azahar_attach", "attach"}, &mcp.Tool{
 		Description: "Register an Azahar started by hand (RPC server enabled, app loaded) as a session.",

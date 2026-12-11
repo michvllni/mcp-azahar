@@ -104,6 +104,10 @@ type LaunchOptions struct {
 	// Display is an existing X display to use. Empty: start Xvfb on Linux,
 	// use the desktop elsewhere.
 	Display string
+	// SDMC is an existing directory to use as the emulated SD card, kept
+	// across launches. Empty: a fresh <session dir>/user/sdmc, which the
+	// next launch of the session moves aside with the rest.
+	SDMC string
 }
 
 // Launch starts Azahar for a new session and returns it once Azahar's RPC
@@ -128,6 +132,12 @@ func (m *Manager) Launch(ctx context.Context, name string, opts LaunchOptions) (
 	var elf string
 	if opts.ELF != "" {
 		if elf, err = checkFile(opts.ELF, "ELF"); err != nil {
+			return nil, err
+		}
+	}
+	var sdmc string
+	if opts.SDMC != "" {
+		if sdmc, err = checkDir(opts.SDMC, "SD card"); err != nil {
 			return nil, err
 		}
 	}
@@ -176,13 +186,17 @@ func (m *Manager) Launch(ctx context.Context, name string, opts LaunchOptions) (
 		ELFPath:    elf,
 	}
 	s.LogPath = filepath.Join(s.UserDir(), "log", "azahar_log.txt")
+	s.SDMCDir = sdmc
+	if sdmc == "" {
+		s.SDMCDir = filepath.Join(s.UserDir(), "sdmc")
+	}
 	ok := false
 	defer func() {
 		if !ok {
 			_ = m.cleanup(s, true)
 		}
 	}()
-	if err := writeSeedConfig(s.UserDir()); err != nil {
+	if err := writeSeedConfig(s.UserDir(), sdmc); err != nil {
 		return nil, fmt.Errorf("write Azahar config: %w", err)
 	}
 
@@ -245,6 +259,27 @@ func checkFile(p, what string) (string, error) {
 	}
 	if !fi.Mode().IsRegular() {
 		return "", fmt.Errorf("%s file %s is not a regular file", what, abs)
+	}
+	return abs, nil
+}
+
+// checkDir returns p as an absolute path to an existing directory. Azahar
+// ignores a storage directory that does not exist (only logging it) and
+// would run on its default one instead.
+func checkDir(p, what string) (string, error) {
+	abs, err := filepath.Abs(p)
+	if err != nil {
+		return "", err
+	}
+	if strings.ContainsAny(abs, "\r\n") {
+		return "", fmt.Errorf("%s directory %q contains a line break", what, abs)
+	}
+	fi, err := os.Stat(abs)
+	if err != nil {
+		return "", fmt.Errorf("%s directory: %w", what, err)
+	}
+	if !fi.IsDir() {
+		return "", fmt.Errorf("%s directory %s is not a directory", what, abs)
 	}
 	return abs, nil
 }

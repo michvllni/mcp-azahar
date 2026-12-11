@@ -73,6 +73,9 @@ type Session struct {
 	OutputPath string `json:"output_path,omitempty"`
 	AppPath    string `json:"app_path,omitempty"`
 	ELFPath    string `json:"elf_path,omitempty"`
+	// SDMCDir is the emulated SD card of a launched session: launch's
+	// --sdmc, or Dir/user/sdmc.
+	SDMCDir string `json:"sdmc_dir,omitempty"`
 	// Held is the input held through this session (hold, touch --hold,
 	// circle-pad --hold). Azahar replaces the whole input on each SetInput,
 	// so every input command merges with it.

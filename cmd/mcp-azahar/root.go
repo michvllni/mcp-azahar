@@ -178,13 +178,17 @@ func usageErr(format string, args ...any) error {
 // --- session commands -----------------------------------------------------
 
 func sessionCommands(a *app) []*cobra.Command {
-	var elf, display string
+	var elf, display, sdmc string
 	launch := &cobra.Command{
 		Use:   "launch <app.3dsx|.cci|.3ds|.cxi|.elf>",
 		Short: "Start Azahar headless with an app in a new session",
 		Long: `Start Azahar with the app in a new session and wait until its RPC server
 answers. On Linux it runs on its own Xvfb display unless --display is given.
-Fails if the session exists or another emulator holds the RPC port.`,
+Fails if the session exists or another emulator holds the RPC port.
+
+The emulated SD card is <session dir>/user/sdmc, moved aside with the rest of
+the session directory by the next launch; --sdmc uses an existing directory
+instead, which outlives the session (to seed it or read what the app wrote).`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			o, err := a.open()
@@ -193,7 +197,7 @@ Fails if the session exists or another emulator holds the RPC port.`,
 			}
 			ctx, cancel := a.ctx(cmd, 2*time.Minute)
 			defer cancel()
-			s, err := o.Launch(ctx, a.session, emu.LaunchOptions{App: args[0], ELF: elf, Display: display})
+			s, err := o.Launch(ctx, a.session, emu.LaunchOptions{App: args[0], ELF: elf, Display: display, SDMC: sdmc})
 			if err != nil {
 				return err
 			}
@@ -205,6 +209,7 @@ Fails if the session exists or another emulator holds the RPC port.`,
 	}
 	launch.Flags().StringVar(&elf, "elf", "", "ELF with symbols for read-symbol")
 	launch.Flags().StringVar(&display, "display", "", "use this X display instead of starting Xvfb (e.g. :0)")
+	launch.Flags().StringVar(&sdmc, "sdmc", "", "existing directory to use as the emulated SD card")
 
 	var addr, logPath, attachELF string
 	attach := &cobra.Command{
@@ -283,6 +288,9 @@ Fails if the session exists or another emulator holds the RPC port.`,
 				}
 				if s.AppPath != "" {
 					_, _ = fmt.Fprintf(w, "app: %s\n", s.AppPath)
+				}
+				if s.SDMCDir != "" {
+					_, _ = fmt.Fprintf(w, "SD card: %s\n", s.SDMCDir)
 				}
 				if s.LogPath != "" {
 					_, _ = fmt.Fprintf(w, "log: %s\n", s.LogPath)

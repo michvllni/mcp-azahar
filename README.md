@@ -92,6 +92,12 @@ mcp-azahar stop
 - **State files:** they live in `$MCP_AZAHAR_STATE_DIR`, else
   `$XDG_STATE_HOME/mcp-azahar`. A session's directory keeps Azahar's portable
   user dir (config, log, save states).
+- **SD card:** a launched session's emulated SD card is
+  `<session dir>/user/sdmc` (`status` shows it), and the next `launch` of
+  that session moves the whole directory aside, SD card included. To put
+  files on the SD card for your app, or to keep what it writes, pass
+  `launch --sdmc DIR` (MCP: `sdmc`): an existing directory that Azahar uses
+  instead and that outlives the session.
 
 ## Scripted tests and program state
 Build your homebrew with debug info (`-g`) and pass its ELF to `launch --elf`

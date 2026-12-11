@@ -101,6 +101,17 @@ at the top of each section.
 Verified: `xvfb-run glxinfo -B` → llvmpipe, OpenGL 4.5 (Mesa 22.3.6).
 
 ## Findings
+### launch --sdmc (2026-12-11)
+- Found while wiring 3DSync's devcontainer: it bind-mounted a folder at
+  `$HOME/.local/share/azahar-emu/sdmc` and seeded a config file there,
+  but `launch` runs Azahar in portable mode, so the app read
+  `<session dir>/user/sdmc` and found nothing. That directory is also
+  moved aside on every relaunch, so it cannot be mounted either.
+- `--sdmc DIR` writes `[Data Storage] use_custom_storage=true` and a
+  quoted `sdmc_directory` into the seed config (PROTOCOL.md §7, checked
+  against Azahar 2127.0-rc3 source). Covered by unit tests against the
+  fake Azahar, not yet by a live launch.
+
 ### Phase 8c (MCP Registry)
 - Registry docs (modelcontextprotocol/registry `docs/modelcontextprotocol-io`
   and modelcontextprotocol.io/registry, read 2026-11-18): schema
