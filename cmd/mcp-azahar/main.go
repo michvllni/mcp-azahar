@@ -16,7 +16,7 @@ import (
 // version is the release version (SemVer, without "v"). Bump it before
 // tagging: the release workflow fails unless tag v<version> matches it
 // (scripts/check-version.sh).
-const version = "0.1.0"
+const version = "0.1.1"
 
 func main() {
 	os.Exit(run(newRootCmd(), os.Args[1:], os.Stdout, os.Stderr))
