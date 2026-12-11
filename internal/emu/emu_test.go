@@ -453,16 +453,67 @@ func TestAttach(t *testing.T) {
 	}
 }
 
+func TestLaunchSDMC(t *testing.T) {
+	m := newManager(t, "")
+	ctx := context.Background()
+	o := launchOpts(t)
+	s, err := m.Launch(ctx, "a", o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(s.UserDir(), "sdmc"); s.SDMCDir != want {
+		t.Errorf("default SD card %q, want %q", s.SDMCDir, want)
+	}
+	if b, _ := os.ReadFile(filepath.Join(s.UserDir(), "config", "qt-config.ini")); strings.Contains(string(b), "Data Storage") {
+		t.Errorf("default launch writes [Data Storage]:\n%s", b)
+	}
+	if err := m.Stop(ctx, "a", false); err != nil {
+		t.Fatal(err)
+	}
+
+	sd := filepath.Join(t.TempDir(), "sd, card")
+	if err := os.Mkdir(sd, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	o.SDMC = sd
+	if s, err = m.Launch(ctx, "a", o); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = m.Stop(ctx, "a", false) }()
+	if s.SDMCDir != sd {
+		t.Errorf("SD card %q, want %q", s.SDMCDir, sd)
+	}
+	b, err := os.ReadFile(filepath.Join(s.UserDir(), "config", "qt-config.ini"))
+	if want := "[Data Storage]\nuse_custom_storage=true\nsdmc_directory=\"" + sd + "\"\n"; err != nil || !strings.HasSuffix(string(b), want) {
+		t.Errorf("seed config %q, %v; want it to end in %q", b, err, want)
+	}
+}
+
+func TestQSettingsString(t *testing.T) {
+	for in, want := range map[string]string{
+		`/sd`:      `"/sd"`,
+		`/a, b; c`: `"/a, b; c"`,
+		`/x\y"z`:   `"/x\\y\"z"`,
+	} {
+		if got := qsettingsString(in); got != want {
+			t.Errorf("qsettingsString(%q) = %s, want %s", in, got, want)
+		}
+	}
+}
+
 func TestLaunchValidation(t *testing.T) {
 	m := newManager(t, "")
 	ctx := context.Background()
 	cia := filepath.Join(t.TempDir(), "x.cia")
 	_ = os.WriteFile(cia, []byte("x"), 0o600)
 	for name, opts := range map[string]LaunchOptions{
-		"missing app": {App: "/nonexistent.3dsx", Display: ":fake"},
-		"no app":      {Display: ":fake"},
-		"cia":         {App: cia, Display: ":fake"},
-		"missing elf": {App: appFile(t), ELF: "/nonexistent.elf", Display: ":fake"},
+		"missing app":  {App: "/nonexistent.3dsx", Display: ":fake"},
+		"no app":       {Display: ":fake"},
+		"cia":          {App: cia, Display: ":fake"},
+		"missing elf":  {App: appFile(t), ELF: "/nonexistent.elf", Display: ":fake"},
+		"missing sdmc": {App: appFile(t), SDMC: "/nonexistent-sdmc", Display: ":fake"},
+		"sdmc a file":  {App: appFile(t), SDMC: appFile(t), Display: ":fake"},
+		"sdmc newline": {App: appFile(t), SDMC: t.TempDir() + "/a\nb", Display: ":fake"},
 	} {
 		if _, err := m.Launch(ctx, "a", opts); err == nil {
 			t.Errorf("%s: accepted", name)

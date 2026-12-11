@@ -120,6 +120,7 @@ type SessionView struct {
 	LogPath   string           `json:"log_path,omitempty"`
 	AppPath   string           `json:"app_path,omitempty"`
 	ELFPath   string           `json:"elf_path,omitempty"`
+	SDMCDir   string           `json:"sdmc_dir,omitempty"`
 	Held      InputView        `json:"held"`
 }
 
@@ -127,7 +128,7 @@ type SessionView struct {
 func ViewSession(s *session.Session) SessionView {
 	v := SessionView{
 		Name: s.Name, Kind: s.Kind, Running: s.Running(), RPC: s.RPC, Display: s.Display, Dir: s.Dir,
-		LogPath: s.LogPath, AppPath: s.AppPath, ELFPath: s.ELFPath, Held: ViewInput(s.Held),
+		LogPath: s.LogPath, AppPath: s.AppPath, ELFPath: s.ELFPath, SDMCDir: s.SDMCDir, Held: ViewInput(s.Held),
 	}
 	if s.Azahar != nil {
 		v.AzaharPID = s.Azahar.PID

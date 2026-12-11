@@ -287,7 +287,12 @@ fixture build, the integration tests and the container image.
 - Session state lives in `$MCP_AZAHAR_STATE_DIR`, else
   `$XDG_STATE_HOME/mcp-azahar`, else `~/.local/state/mcp-azahar`; each
   launched session has `sessions/<name>.d/` with Azahar's portable `user/`
-  dir, `azahar.out` and `xvfb.out`.
+  dir, `azahar.out` and `xvfb.out`. A relaunch moves that directory aside,
+  SD card included; `launch --sdmc` points Azahar at an existing directory
+  instead (`[Data Storage] use_custom_storage`, PROTOCOL.md §7). Azahar
+  silently falls back to `<user>/sdmc` for a directory that does not
+  exist, so `launch` checks it; the session records the SD card in
+  `SDMCDir`.
 - Never file issues or comment on azahar-emu/azahar yourself, and do not
   commit drafts for upstream: hand them to the maintainer, who posts them.
 - Symbols: only DWARF variables with a `DW_OP_addr` location are

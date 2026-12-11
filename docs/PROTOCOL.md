@@ -346,6 +346,24 @@ log_filter=*:Info Debug.Emulated:Debug
 confirmClose=false
 ```
 
+### Custom SD card directory
+`launch --sdmc DIR` appends this (`internal/emu/seed.go`):
+```ini
+[Data Storage]
+use_custom_storage=true
+sdmc_directory="/abs/dir"
+```
+`ReadDataStorageValues` (`src/citra_qt/configuration/config.cpp:503-522`
+at 2127.0-rc3) reads both directories only with `use_custom_storage`, and
+that one switch covers the NAND too. `UpdateUserPath`
+(`src/common/file_util.cpp:1085-1095`) skips an empty path, so leaving
+out `nand_directory` keeps `<user>/nand/`. It also skips a path that is
+not an existing directory, logging only an error, and Azahar then runs on
+`<user>/sdmc/`: `launch` checks the directory exists first. The value is
+read through QSettings, so it is quoted: unquoted, a comma makes it a
+list (read back as an empty string) and `;` starts a comment; inside
+quotes only `\` and `"` are escaped.
+
 ### Log file and app output
 - The app's `svcOutputDebugString` text is logged as class
   `Debug.Emulated` at **Debug** level (`src/core/hle/kernel/svc.cpp:1190`),
