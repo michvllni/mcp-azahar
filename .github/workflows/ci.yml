@@ -43,7 +43,7 @@ jobs:
         with:
           # Keep in sync with .devcontainer/install-go-tools.sh (Renovate does).
           # renovate: datasource=github-releases depName=golangci/golangci-lint
-          version: v2.15.0
+          version: v2.16.0
 
   checks:
     name: Repo checks and release dry run
